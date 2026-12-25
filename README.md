@@ -128,13 +128,4 @@ Open **http://127.0.0.1:5000** in your browser.
 | `GET` | `/api/rooms` | Returns all currently available rooms as JSON |
 | `GET` | `/api/stats` | Returns live hotel, room, guest, booking, and revenue stats |
 
----
 
-## Authors
-
-- **Sumair Akram**
-- **Rao Tabeed**
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
