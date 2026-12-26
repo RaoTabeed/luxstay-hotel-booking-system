@@ -1,0 +1,42 @@
+# Secrets & local environment config
+.env
+.env.*
+!.env.example
+
+# Oracle Instant Client binaries (too large & OS-specific for GitHub)
+oracle_client/
+instantclient*/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE & editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+
+# Local databases / backups
+*.db
+*.sqlite
+*.sqlite3
+*.dmp
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini

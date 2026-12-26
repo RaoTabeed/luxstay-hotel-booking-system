@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ room.type_name }} — Room {{ room.room_number }} — LuxStay{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="page-header__eyebrow">◆ Room Details</div>
+        <h1>{{ room.type_name }}</h1>
+        <p>{{ room.hotel_name }} · {{ room.city }}</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="room-detail-grid fade-up">
+        <!-- Left Column -->
+        <div>
+            <div class="room-hero-block">
+                {% if 'Presidential' in room.type_name %}👑
+                {% elif 'Executive' in room.type_name %}💎
+                {% elif 'Deluxe' in room.type_name %}✨
+                {% elif 'Double' in room.type_name %}🛏️
+                {% else %}🛌
+                {% endif %}
+            </div>
+
+            <h3 style="margin-bottom:1rem;">Room Information</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:2rem;">
+                <div class="dash-card">
+                    <div class="dash-card__label">Room Number</div>
+                    <div class="dash-card__value" style="font-size:1.8rem;">{{ room.room_number }}</div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-card__label">Floor</div>
+                    <div class="dash-card__value" style="font-size:1.8rem;">{{ room.floor_no }}</div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-card__label">Max Occupancy</div>
+                    <div class="dash-card__value" style="font-size:1.8rem;">{{ room.max_occupancy }}</div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-card__label">Status</div>
+                    <div class="dash-card__value status-{{ room.status }}" style="font-size:1.4rem;">{{ room.status }}</div>
+                </div>
+            </div>
+
+            {% if amenities %}
+            <h3 style="margin-bottom:1rem;">Amenities</h3>
+            <div class="amenity-chips" style="margin-bottom:2rem;">
+                {% for a in amenities %}
+                <div class="amenity-chip" title="{{ a.description }}">{{ a.amenity_name }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <h3 style="margin-bottom:1rem;">Hotel Contact</h3>
+            <div class="dash-card" style="margin-bottom:1rem;">
+                <p style="margin-bottom:.5rem;"><strong>{{ room.hotel_name }}</strong></p>
+                <p class="muted-text">📍 {{ room.address }}, {{ room.city }}</p>
+                <p class="muted-text">📞 {{ room.phone }}</p>
+                <p class="muted-text">✉️ {{ room.email }}</p>
+            </div>
+        </div>
+
+        <!-- Right Column — Booking Sidebar -->
+        <div>
+            <div class="book-sidebar">
+                <div class="dash-card__label">Price Per Night</div>
+                <div class="price-display">
+                    PKR {{ "{:,.0f}".format(room.base_price) }} <span>/night</span>
+                </div>
+
+                <hr class="divider">
+
+                {% if room.status == 'AVAILABLE' %}
+                    <a href="{{ url_for('book_room', room_id=room.room_id) }}" class="btn btn--gold btn--lg btn--full" style="margin-bottom:1rem;">
+                        Book This Room
+                    </a>
+                    {% if not session.guest_id %}
+                    <p class="muted-text" style="text-align:center;">You must be logged in to book.</p>
+                    {% endif %}
+                {% else %}
+                    <div class="btn btn--ghost btn--lg btn--full" style="opacity:.5;cursor:not-allowed;margin-bottom:1rem;">
+                        Currently {{ room.status }}
+                    </div>
+                    <p class="muted-text" style="text-align:center;">This room is not available for booking.</p>
+                {% endif %}
+
+                {% if discounts %}
+                <hr class="divider">
+                <div class="dash-card__label" style="margin-bottom:.8rem;">Active Discounts</div>
+                {% for d in discounts %}
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:var(--border);">
+                    <span class="mono">{{ d.discount_code }}</span>
+                    <span class="tag tag--green">{{ d.discount_pct }}% OFF</span>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

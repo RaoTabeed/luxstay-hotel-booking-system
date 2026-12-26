@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}LuxStay — Premium Hotel Booking{% endblock %}
+{% block meta_desc %}Discover and book premium hotel rooms across Pakistan with LuxStay. Experience luxury at Pearl Continental, Serena Hotel, and Avari Towers.{% endblock %}
+
+{% block content %}
+<!-- ── Hero ── -->
+<section class="hero">
+    <div class="hero__bg"></div>
+    <div class="hero__grid"></div>
+    <div class="hero__content">
+        <div class="fade-up">
+            <div class="hero__eyebrow">CL2005 · Database Systems Lab</div>
+            <h1 class="hero__title">Experience <em>Luxury</em><br>Like Never Before</h1>
+            <p class="hero__desc">
+                Discover curated stays at Pakistan's finest hotels.
+                Book premium rooms with real-time availability,
+                exclusive discounts, and seamless reservations.
+            </p>
+            <div class="hero__cta">
+                <a href="{{ url_for('rooms') }}" class="btn btn--gold btn--lg">Browse Rooms</a>
+                <a href="{{ url_for('register') }}" class="btn btn--ghost btn--lg">Create Account</a>
+            </div>
+        </div>
+        <div class="hero__stats fade-up fade-up--2">
+            {% if stats %}
+            <div class="stat-card">
+                <div class="stat-card__num">{{ stats.total_hotels or 0 }}</div>
+                <div>
+                    <div class="stat-card__label">Partner Hotels</div>
+                    <div class="stat-card__sub">Across major cities</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__num">{{ stats.available_rooms or 0 }}</div>
+                <div>
+                    <div class="stat-card__label">Available Rooms</div>
+                    <div class="stat-card__sub">Ready to book now</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__num">{{ stats.total_guests or 0 }}</div>
+                <div>
+                    <div class="stat-card__label">Registered Guests</div>
+                    <div class="stat-card__sub">Trusted by many</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__num">{{ stats.total_bookings or 0 }}</div>
+                <div>
+                    <div class="stat-card__label">Total Bookings</div>
+                    <div class="stat-card__sub">And counting</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- ── Hotels Section ── -->
+<section class="section">
+    <div class="container">
+        <div class="section-head fade-up">
+            <h2>Our <span class="gold-text">Partner Hotels</span></h2>
+            <div class="section-head__line"></div>
+        </div>
+        <div class="cards-grid">
+            {% for hotel in hotels %}
+            <div class="hotel-card fade-up fade-up--{{ loop.index }}" onclick="window.location='{{ url_for('rooms', hotel_id=hotel.hotel_id) }}'">
+                <div class="hotel-card__header">
+                    <span style="position:relative;z-index:1;">🏨</span>
+                </div>
+                <div class="hotel-card__body">
+                    <h3 class="hotel-card__name">{{ hotel.hotel_name }}</h3>
+                    <div class="hotel-card__city">📍 {{ hotel.city }}</div>
+                    <div class="hotel-card__info">
+                        <span>📞 {{ hotel.phone }}</span><br>
+                        <span>✉️ {{ hotel.email }}</span>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state__icon">🏨</div>
+                <h3>No Hotels Found</h3>
+                <p>Check your database connection.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ── Room Types Section ── -->
+<section class="section" style="background: var(--ink-2); border-top: var(--border); border-bottom: var(--border);">
+    <div class="container">
+        <div class="section-head fade-up">
+            <h2>Room <span class="gold-text">Categories</span></h2>
+            <div class="section-head__line"></div>
+        </div>
+        <div class="cards-grid">
+            {% for rt in room_types %}
+            <div class="room-card fade-up fade-up--{{ loop.index }}">
+                <div class="room-card__header">
+                    {% if 'Presidential' in rt.type_name %}👑
+                    {% elif 'Executive' in rt.type_name %}💎
+                    {% elif 'Deluxe' in rt.type_name %}✨
+                    {% elif 'Double' in rt.type_name %}🛏️
+                    {% else %}🛌
+                    {% endif %}
+                </div>
+                <div class="room-card__body">
+                    <div class="room-card__type">{{ rt.type_name }}</div>
+                    <div class="room-card__hotel">
+                        <span class="tag tag--gold">Up to {{ rt.max_occupancy }} guests</span>
+                    </div>
+                    <div class="room-card__price">
+                        PKR {{ "{:,.0f}".format(rt.base_price) }} <span>/night</span>
+                    </div>
+                </div>
+                <div class="room-card__footer">
+                    <a href="{{ url_for('rooms', room_type=rt.type_name) }}" class="btn btn--outline-gold btn--sm btn--full">View Rooms</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ── CTA Section ── -->
+<section class="section">
+    <div class="container" style="text-align:center;">
+        <h2 class="fade-up" style="margin-bottom:1rem;">Ready to <span class="gold-text">Book</span>?</h2>
+        <p class="muted-text fade-up fade-up--1" style="max-width:50ch;margin:0 auto 2rem;">
+            Create a free account, browse available rooms, apply discount codes, and reserve your stay in minutes.
+        </p>
+        <div class="fade-up fade-up--2" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+            <a href="{{ url_for('rooms') }}" class="btn btn--gold btn--lg">Explore Rooms</a>
+            <a href="{{ url_for('register') }}" class="btn btn--ghost btn--lg">Sign Up Free</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

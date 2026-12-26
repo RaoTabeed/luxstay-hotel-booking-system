@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Rooms — LuxStay{% endblock %}
+{% block meta_desc %}Browse and filter available hotel rooms. Find your perfect stay at the best prices.{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="page-header__eyebrow">◆ Room Catalogue</div>
+        <h1>Find Your Perfect <span class="gold-text">Room</span></h1>
+        <p>Browse rooms across all hotels. Filter by hotel, type, or price range to find your ideal stay.</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Filters -->
+    <form class="filters-bar fade-up" method="GET" action="{{ url_for('rooms') }}" id="filterForm">
+        <div class="filter-group">
+            <label for="hotel_id">Hotel</label>
+            <select name="hotel_id" id="hotel_id" onchange="this.form.submit()">
+                <option value="">All Hotels</option>
+                {% for h in hotels %}
+                <option value="{{ h.hotel_id }}" {% if filters.get('hotel_id') == h.hotel_id|string %}selected{% endif %}>{{ h.hotel_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="room_type">Room Type</label>
+            <select name="room_type" id="room_type" onchange="this.form.submit()">
+                <option value="">All Types</option>
+                {% for rt in room_types %}
+                <option value="{{ rt.type_name }}" {% if filters.get('room_type') == rt.type_name %}selected{% endif %}>{{ rt.type_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="min_price">Min Price (PKR)</label>
+            <input type="number" name="min_price" id="min_price" value="{{ filters.get('min_price', '') }}" placeholder="0" min="0">
+        </div>
+        <div class="filter-group">
+            <label for="max_price">Max Price (PKR)</label>
+            <input type="number" name="max_price" id="max_price" value="{{ filters.get('max_price', '') }}" placeholder="99999" min="0">
+        </div>
+        <div class="filter-group" style="min-width:auto;flex:0;">
+            <label>&nbsp;</label>
+            <div style="display:flex;gap:.5rem;">
+                <button type="submit" class="btn btn--gold btn--sm">Filter</button>
+                {% if filters.get('hotel_id') or filters.get('room_type') or filters.get('min_price') or filters.get('max_price') %}
+                <a href="{{ url_for('rooms') }}" class="btn btn--ghost btn--sm">Clear</a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+
+    <!-- Results Count -->
+    <p class="muted-text fade-up" style="margin-bottom:1.5rem;">
+        Showing <strong class="gold-text">{{ rooms|length }}</strong> room{{ 's' if rooms|length != 1 else '' }}
+    </p>
+
+    <!-- Room Grid -->
+    <div class="room-grid">
+        {% for room in rooms %}
+        <div class="room-card fade-up fade-up--{{ (loop.index % 4) + 1 }}">
+            <div class="room-card__header">
+                {% if 'Presidential' in room.type_name %}👑
+                {% elif 'Executive' in room.type_name %}💎
+                {% elif 'Deluxe' in room.type_name %}✨
+                {% elif 'Double' in room.type_name %}🛏️
+                {% else %}🛌
+                {% endif %}
+                <div class="room-card__status">
+                    <span class="tag tag--{{ 'green' if room.status == 'AVAILABLE' else ('red' if room.status == 'OCCUPIED' else 'gold') }}">
+                        {{ room.status }}
+                    </span>
+                </div>
+            </div>
+            <div class="room-card__body">
+                <div class="room-card__room-no">Room {{ room.room_number }} · Floor {{ room.floor_no }}</div>
+                <div class="room-card__type">{{ room.type_name }}</div>
+                <div class="room-card__hotel">{{ room.hotel_name }} · {{ room.city }}</div>
+                <div class="room-card__price">
+                    PKR {{ "{:,.0f}".format(room.base_price) }} <span>/night</span>
+                </div>
+            </div>
+            <div class="room-card__footer">
+                <a href="{{ url_for('room_detail', room_id=room.room_id) }}" class="btn btn--ghost btn--sm" style="flex:1;justify-content:center;">Details</a>
+                {% if room.status == 'AVAILABLE' %}
+                <a href="{{ url_for('book_room', room_id=room.room_id) }}" class="btn btn--gold btn--sm" style="flex:1;justify-content:center;">Book Now</a>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state" style="grid-column:1/-1;">
+            <div class="empty-state__icon">🔍</div>
+            <h3>No Rooms Found</h3>
+            <p>Try adjusting your filters or check back later.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

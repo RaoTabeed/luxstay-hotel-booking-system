@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Register — LuxStay{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="page-header__eyebrow">◆ Guest Registration</div>
+        <h1>Create Your <span class="gold-text">Account</span></h1>
+        <p>Join LuxStay to book premium hotel rooms across Pakistan.</p>
+    </div>
+</div>
+
+<div class="container" style="padding-bottom:4rem;">
+    <div class="form-card fade-up" style="max-width:600px;">
+        <h3 class="form-card__title">Register</h3>
+        <p class="form-card__sub">Fill in your details to get started.</p>
+
+        <form method="POST" action="{{ url_for('register') }}">
+            <div class="form-row" style="margin-bottom:1.2rem;">
+                <div class="form-group">
+                    <label for="first_name">First Name</label>
+                    <input type="text" name="first_name" id="first_name" value="{{ form.get('fname', '') }}" placeholder="e.g. Ali" required>
+                </div>
+                <div class="form-group">
+                    <label for="last_name">Last Name</label>
+                    <input type="text" name="last_name" id="last_name" value="{{ form.get('lname', '') }}" placeholder="e.g. Hassan" required>
+                </div>
+            </div>
+            <div class="form-group" style="margin-bottom:1.2rem;">
+                <label for="email">Email Address</label>
+                <input type="email" name="email" id="email" value="{{ form.get('email', '') }}" placeholder="e.g. ali.hassan@gmail.com" required>
+            </div>
+            <div class="form-row" style="margin-bottom:1.2rem;">
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" name="phone" id="phone" value="{{ form.get('phone', '') }}" placeholder="e.g. 03001234567" minlength="10" maxlength="20" required>
+                </div>
+                <div class="form-group">
+                    <label for="cnic">CNIC</label>
+                    <input type="text" name="cnic" id="cnic" value="{{ form.get('cnic', '') }}" placeholder="e.g. 35202-1234567-1" minlength="15" maxlength="15" required>
+                </div>
+            </div>
+            <div class="form-group" style="margin-bottom:1.8rem;">
+                <label for="city">City</label>
+                <input type="text" name="city" id="city" value="{{ form.get('city', '') }}" placeholder="e.g. Lahore">
+            </div>
+            <button type="submit" class="btn btn--gold btn--lg btn--full" id="registerBtn">Create Account</button>
+        </form>
+
+        <hr class="divider">
+        <p style="text-align:center;" class="muted-text">
+            Already have an account? <a href="{{ url_for('login') }}" class="gold-text">Login here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — LuxStay{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="page-header__eyebrow">◆ Guest Dashboard</div>
+        <h1>Welcome, <span class="gold-text">{{ session.guest_name }}</span></h1>
+        <p>View and manage your bookings.</p>
+    </div>
+</div>
+<div class="container">
+    <div class="dash-grid fade-up">
+        <div class="dash-sidebar">
+            <div class="dash-card">
+                <div class="dash-card__label">Total Spend</div>
+                <div class="dash-card__value">PKR {{ "{:,.0f}".format(spend.total_spend or 0) }}</div>
+            </div>
+            <div class="dash-card">
+                <div class="dash-card__label">Total Bookings</div>
+                <div class="dash-card__value">{{ spend.booking_count or 0 }}</div>
+            </div>
+            <div class="dash-card">
+                <a href="{{ url_for('rooms') }}" class="btn btn--gold btn--full">Book New Room</a>
+            </div>
+        </div>
+        <div>
+            <div class="section-head"><h3>Your Bookings</h3><div class="section-head__line"></div></div>
+            {% if bookings %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>ID</th><th>Hotel</th><th>Room</th><th>Type</th><th>Check-In</th><th>Check-Out</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for b in bookings %}
+                        <tr>
+                            <td class="mono">#{{ b.booking_id }}</td>
+                            <td>{{ b.hotel_name }}</td>
+                            <td class="mono">{{ b.room_number }}</td>
+                            <td>{{ b.type_name }}</td>
+                            <td>{{ b.check_in.strftime('%d %b %Y') if b.check_in else '-' }}</td>
+                            <td>{{ b.check_out.strftime('%d %b %Y') if b.check_out else '-' }}</td>
+                            <td class="gold-text">PKR {{ "{:,.0f}".format(b.total_amount) }}</td>
+                            <td><span class="tag tag--{{ 'green' if b.status=='COMPLETED' else ('blue' if b.status=='CONFIRMED' else ('gold' if b.status=='CHECKED_IN' else ('red' if b.status=='CANCELLED' else 'muted'))) }}">{{ b.status }}</span></td>
+                            <td>
+                                {% if b.status in ('CONFIRMED', 'PENDING') %}
+                                <form method="POST" action="{{ url_for('cancel_booking', booking_id=b.booking_id) }}" style="margin:0;" onsubmit="return confirm('Cancel this booking?')">
+                                    <button type="submit" class="btn btn--ghost btn--sm" style="color:var(--danger);border-color:var(--danger);padding:.3rem .7rem;font-size:.75rem;">Cancel</button>
+                                </form>
+                                {% else %}
+                                <span class="muted-text">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state__icon">📋</div>
+                <h3>No Bookings Yet</h3>
+                <p>Browse rooms and make your first reservation!</p>
+                <a href="{{ url_for('rooms') }}" class="btn btn--gold" style="margin-top:1rem;">Browse Rooms</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

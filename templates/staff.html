@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Staff — LuxStay{% endblock %}
+{% block meta_desc %}View hotel staff directory including receptionists and housekeeping personnel.{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="page-header__eyebrow">◆ Staff Directory</div>
+        <h1>Our <span class="gold-text">Team</span></h1>
+        <p>Meet the dedicated staff across all our partner hotels.</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Staff Stats -->
+    {% if staff_stats %}
+    <div class="reports-grid fade-up" style="margin-bottom:2.5rem;">
+        <div class="report-card">
+            <div class="report-card__title">Total Staff</div>
+            <div class="report-card__value">{{ staff_stats.total_staff or 0 }}</div>
+            <div class="report-card__sub">across all {{ 'hotels' if staff_mode == 'hotel' else 'departments' }}</div>
+        </div>
+        <div class="report-card">
+            <div class="report-card__title">Receptionists</div>
+            <div class="report-card__value">{{ staff_stats.receptionists or 0 }}</div>
+            <div class="report-card__sub">front desk team</div>
+        </div>
+        <div class="report-card">
+            <div class="report-card__title">Housekeeping</div>
+            <div class="report-card__value">{{ staff_stats.housekeepers or 0 }}</div>
+            <div class="report-card__sub">maintenance crew</div>
+        </div>
+        {% if staff_mode == 'hotel' %}
+        <div class="report-card">
+            <div class="report-card__title">Avg. Salary</div>
+            <div class="report-card__value">PKR {{ "{:,.0f}".format(staff_stats.avg_salary or 0) }}</div>
+            <div class="report-card__sub">per staff member</div>
+        </div>
+        {% else %}
+        <div class="report-card">
+            <div class="report-card__title">Departments</div>
+            <div class="report-card__value">{{ staff_stats.dept_count or 0 }}</div>
+            <div class="report-card__sub">active departments</div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Staff Table -->
+    <div class="section-head fade-up"><h3>Staff Members</h3><div class="section-head__line"></div></div>
+    {% if staff %}
+    <div class="table-wrap fade-up">
+        <table>
+            <thead>
+                {% if staff_mode == 'hotel' %}
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Hotel</th>
+                    <th>Type</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Hire Date</th>
+                    <th>Salary</th>
+                    <th>Details</th>
+                </tr>
+                {% else %}
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Role</th>
+                    <th>Type</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>DOB</th>
+                    <th>Details</th>
+                </tr>
+                {% endif %}
+            </thead>
+            <tbody>
+                {% for s in staff %}
+                {% if staff_mode == 'hotel' %}
+                <tr>
+                    <td class="mono">#{{ s.staff_id }}</td>
+                    <td>{{ s.first_name }} {{ s.last_name }}</td>
+                    <td>{{ s.hotel_name }}</td>
+                    <td>
+                        <span class="tag tag--{{ 'blue' if s.staff_type == 'RECEPTIONIST' else 'gold' }}">
+                            {{ s.staff_type }}
+                        </span>
+                    </td>
+                    <td class="mono">{{ s.phone }}</td>
+                    <td class="mono">{{ s.email }}</td>
+                    <td>{{ s.hire_date.strftime('%d %b %Y') if s.hire_date else '-' }}</td>
+                    <td class="gold-text">PKR {{ "{:,.0f}".format(s.salary or 0) }}</td>
+                    <td>
+                        {% if s.staff_type == 'RECEPTIONIST' and s.desk_number %}
+                            Desk {{ s.desk_number }} · {{ s.shift }} shift
+                        {% elif s.staff_type == 'HOUSEKEEPING' and s.assigned_floor is not none %}
+                            Floor {{ s.assigned_floor }} · {{ s.duty_schedule }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td class="mono">#{{ s.staff_id }}</td>
+                    <td>{{ s.name or '-' }}</td>
+                    <td>{{ s.dept_name or '-' }}</td>
+                    <td>{{ s.role or '-' }}</td>
+                    <td>
+                        <span class="tag tag--{{ 'blue' if s.staff_type == 'RECEPTIONIST' else 'gold' }}">
+                            {{ s.staff_type }}
+                        </span>
+                    </td>
+                    <td class="mono">{{ s.phone or '-' }}</td>
+                    <td>{{ s.address or '-' }}</td>
+                    <td>{{ s.dob.strftime('%d %b %Y') if s.dob else '-' }}</td>
+                    <td>
+                        {% if s.desk_number %}
+                            Desk {{ s.desk_number }} · {{ s.shift }} shift
+                        {% elif s.assigned_floor is not none %}
+                            Floor {{ s.assigned_floor }} · {{ s.duty_schedule }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state__icon">👤</div>
+        <h3>No Staff Found</h3>
+        <p>Check your database connection or add staff data.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

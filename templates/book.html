@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Book Room {{ room.room_number }} — LuxStay{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="page-header__eyebrow">◆ Book Room</div>
+        <h1>Reserve <span class="gold-text">{{ room.type_name }}</span></h1>
+        <p>{{ room.hotel_name }} · Room {{ room.room_number }} · {{ room.city }}</p>
+    </div>
+</div>
+<div class="container">
+    <div class="room-detail-grid fade-up">
+        <div>
+            <div class="form-card" style="max-width:100%;">
+                <h3 class="form-card__title">Booking Details</h3>
+                <p class="form-card__sub">Select your dates and payment method.</p>
+                <form method="POST" action="{{ url_for('book_room', room_id=room.room_id) }}">
+                    <div class="form-row" style="margin-bottom:1.2rem;">
+                        <div class="form-group">
+                            <label for="check_in">Check-In Date</label>
+                            <input type="date" name="check_in" id="check_in" value="{{ form.get('check_in', '') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="check_out">Check-Out Date</label>
+                            <input type="date" name="check_out" id="check_out" value="{{ form.get('check_out', '') }}" required>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:1.2rem;">
+                        <label for="discount_id">Discount Code (optional)</label>
+                        <select name="discount_id" id="discount_id">
+                            <option value="">No Discount</option>
+                            {% for d in discounts %}
+                            <option value="{{ d.discount_id }}" data-pct="{{ d.discount_pct|float }}" {% if form.get('discount_id') == d.discount_id|string %}selected{% endif %}>{{ d.discount_code }} ({{ d.discount_pct }}% OFF)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:1.8rem;">
+                        <label for="payment_method">Payment Method</label>
+                        <select name="payment_method" id="payment_method" required>
+                            <option value="CASH" {% if form.get('payment_method', 'CASH') == 'CASH' %}selected{% endif %}>Cash</option>
+                            <option value="CREDIT_CARD" {% if form.get('payment_method') == 'CREDIT_CARD' %}selected{% endif %}>Credit Card</option>
+                            <option value="DEBIT_CARD" {% if form.get('payment_method') == 'DEBIT_CARD' %}selected{% endif %}>Debit Card</option>
+                            <option value="BANK_TRANSFER" {% if form.get('payment_method') == 'BANK_TRANSFER' %}selected{% endif %}>Bank Transfer</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn--gold btn--lg btn--full" id="bookBtn">Confirm Booking</button>
+                </form>
+            </div>
+        </div>
+        <div>
+            <div class="book-sidebar">
+                <div class="dash-card__label">Room Summary</div>
+                <div class="price-display">PKR {{ "{:,.0f}".format(room.base_price) }} <span>/night</span></div>
+                <hr class="divider">
+                <div style="display:flex;flex-direction:column;gap:.6rem;">
+                    <div style="display:flex;justify-content:space-between;">
+                        <span class="muted-text">Room</span>
+                        <span>{{ room.room_number }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;">
+                        <span class="muted-text">Type</span>
+                        <span>{{ room.type_name }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;">
+                        <span class="muted-text">Hotel</span>
+                        <span>{{ room.hotel_name }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;">
+                        <span class="muted-text">Max Guests</span>
+                        <span>{{ room.max_occupancy }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;">
+                        <span class="muted-text">Status</span>
+                        <span class="tag tag--green">{{ room.status }}</span>
+                    </div>
+                </div>
+                <hr class="divider">
+                <div id="priceCalc">
+                    <p class="muted-text" style="text-align:center;font-size:.85rem;">Select dates to see total</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const basePrice = {{ room.base_price|float }};
+const ciEl = document.getElementById('check_in');
+const coEl = document.getElementById('check_out');
+const discEl = document.getElementById('discount_id');
+const calcEl = document.getElementById('priceCalc');
+
+function toLocalDateStr(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
+
+function addDays(dateStr, days) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + days);
+    return toLocalDateStr(dt);
+}
+
+function updateCalc() {
+    if (ciEl.value) {
+        const nextDay = addDays(ciEl.value, 1);
+        coEl.setAttribute('min', nextDay);
+        if (coEl.value && coEl.value <= ciEl.value) {
+            coEl.value = nextDay;
+        }
+    }
+    if (!ciEl.value || !coEl.value) return;
+    const ci = new Date(ciEl.value + 'T00:00:00');
+    const co = new Date(coEl.value + 'T00:00:00');
+    const nights = Math.round((co - ci) / (1000 * 60 * 60 * 24));
+    if (nights <= 0) {
+        calcEl.innerHTML = '<p style="color:var(--danger);text-align:center;">Check-out must be after check-in</p>';
+        return;
+    }
+    let total = basePrice * nights;
+    const opt = discEl.options[discEl.selectedIndex];
+    let discText = '';
+    if (opt && opt.value && opt.dataset.pct) {
+        const pct = parseFloat(opt.dataset.pct);
+        if (!Number.isNaN(pct) && pct > 0) {
+            discText = '<div style="display:flex;justify-content:space-between;"><span class="muted-text">Discount</span><span class="gold-text">-' + pct + '%</span></div>';
+            total = total * (1 - pct / 100);
+        }
+    }
+    calcEl.innerHTML = '<div style="display:flex;flex-direction:column;gap:.5rem;">' +
+        '<div style="display:flex;justify-content:space-between;"><span class="muted-text">Nights</span><span>' + nights + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;"><span class="muted-text">Base</span><span>PKR ' + (basePrice * nights).toLocaleString() + '</span></div>' +
+        discText +
+        '<hr class="divider" style="margin:.5rem 0;">' +
+        '<div style="display:flex;justify-content:space-between;"><strong>Total</strong><strong class="gold-text">PKR ' + Math.round(total).toLocaleString() + '</strong></div></div>';
+}
+
+const todayStr = toLocalDateStr(new Date());
+ciEl.setAttribute('min', todayStr);
+coEl.setAttribute('min', addDays(todayStr, 1));
+ciEl.addEventListener('change', updateCalc);
+coEl.addEventListener('change', updateCalc);
+discEl.addEventListener('change', updateCalc);
+updateCalc();
+</script>
+{% endblock %}

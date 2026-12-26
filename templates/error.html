@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ title }} — LuxStay{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="page-header__eyebrow">◆ Error {{ code }}</div>
+        <h1>{{ title }}</h1>
+        <p>{{ message }}</p>
+    </div>
+</div>
+
+<div class="container" style="padding-bottom:4rem;">
+    <div class="empty-state fade-up">
+        <div class="empty-state__icon" style="font-family:'Cormorant Garamond',serif;font-size:4.5rem;opacity:.6;color:var(--gold);">{{ code }}</div>
+        <p style="margin-bottom:1.5rem;">Use the button below to return safely.</p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+            <a href="{{ url_for('index') }}" class="btn btn--gold">Go Home</a>
+            <a href="{{ url_for('rooms') }}" class="btn btn--ghost">Browse Rooms</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

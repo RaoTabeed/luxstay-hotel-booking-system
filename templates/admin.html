@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Reports — LuxStay Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="page-header__eyebrow">◆ Admin Reports</div>
+        <h1>Management <span class="gold-text">Dashboard</span></h1>
+        <p>Revenue analytics, booking reports, and guest insights.</p>
+    </div>
+</div>
+<div class="container">
+
+    <!-- Room Status Overview -->
+    {% if room_status %}
+    <div class="section-head fade-up"><h3>Room Status Overview</h3><div class="section-head__line"></div></div>
+    <div class="reports-grid fade-up" style="margin-bottom:2.5rem;">
+        {% for rs in room_status %}
+        <div class="report-card">
+            <div class="report-card__title">{{ rs.status }}</div>
+            <div class="report-card__value">{{ rs.cnt }}</div>
+            <div class="report-card__sub">rooms</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Revenue per Hotel -->
+    <div class="section-head fade-up"><h3>Revenue by Hotel</h3><div class="section-head__line"></div></div>
+    <div class="reports-grid fade-up">
+        {% for r in revenue %}
+        <div class="report-card">
+            <div class="report-card__title">{{ r.hotel_name }}</div>
+            <div class="report-card__value">PKR {{ "{:,.0f}".format(r.total_revenue or 0) }}</div>
+            <div class="report-card__sub">{{ r.total_bookings or 0 }} bookings</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Payment Methods -->
+    <div class="section-head fade-up"><h3>Payment Breakdown</h3><div class="section-head__line"></div></div>
+    <div class="reports-grid fade-up">
+        {% for p in payments %}
+        <div class="report-card">
+            <div class="report-card__title">{{ p.payment_method }}</div>
+            <div class="report-card__value">PKR {{ "{:,.0f}".format(p.total or 0) }}</div>
+            <div class="report-card__sub">{{ p.tx_count }} transactions</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Popular Room Types (HAVING > 3) -->
+    {% if popular %}
+    <div class="section-head fade-up"><h3>Popular Room Types <span class="muted-text">(&gt; 3 bookings)</span></h3><div class="section-head__line"></div></div>
+    <div class="reports-grid fade-up">
+        {% for p in popular %}
+        <div class="report-card">
+            <div class="report-card__title">{{ p.type_name }}</div>
+            <div class="report-card__value">{{ p.total_bookings }}</div>
+            <div class="report-card__sub">total bookings</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Top Guests -->
+    <div class="section-head fade-up"><h3>Top Guests by Spend</h3><div class="section-head__line"></div></div>
+    {% if top_guests %}
+    <div class="table-wrap fade-up" style="margin-bottom:2.5rem;">
+        <table>
+            <thead><tr><th>Guest</th><th>Email</th><th>Bookings</th><th>Total Spend</th></tr></thead>
+            <tbody>
+                {% for g in top_guests %}
+                <tr>
+                    <td>{{ g.guest_name }}</td>
+                    <td class="mono">{{ g.email }}</td>
+                    <td>{{ g.bookings }}</td>
+                    <td class="gold-text">PKR {{ "{:,.0f}".format(g.total_spend or 0) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Recent Bookings -->
+    <div class="section-head fade-up"><h3>Recent Bookings</h3><div class="section-head__line"></div></div>
+    {% if recent %}
+    <div class="table-wrap fade-up">
+        <table>
+            <thead><tr><th>ID</th><th>Guest</th><th>Hotel</th><th>Room</th><th>Type</th><th>Check-In</th><th>Check-Out</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for b in recent %}
+                <tr>
+                    <td class="mono">#{{ b.booking_id }}</td>
+                    <td>{{ b.guest_name }}</td>
+                    <td>{{ b.hotel_name }}</td>
+                    <td class="mono">{{ b.room_number }}</td>
+                    <td>{{ b.type_name }}</td>
+                    <td>{{ b.check_in.strftime('%d %b %Y') if b.check_in else '-' }}</td>
+                    <td>{{ b.check_out.strftime('%d %b %Y') if b.check_out else '-' }}</td>
+                    <td class="gold-text">PKR {{ "{:,.0f}".format(b.total_amount or 0) }}</td>
+                    <td><span class="tag tag--{{ 'green' if b.status=='COMPLETED' else ('blue' if b.status=='CONFIRMED' else ('gold' if b.status=='CHECKED_IN' else ('red' if b.status=='CANCELLED' else 'muted'))) }}">{{ b.status }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
