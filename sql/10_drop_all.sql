@@ -1,8 +1,5 @@
 -- ============================================================
 -- Project  : Hotel Room Booking System
--- Course   : CL2005 - Database Systems Lab
--- Members  : Sumair Akram (24F-0768) | Rao Tabeed (24F-0503)
--- Campus   : FAST NUCES Chiniot-Faisalabad
 -- File     : 10_drop_all.sql
 -- Desc     : DROP all objects for a clean re-run
 --            Run this BEFORE re-executing 01 through 06

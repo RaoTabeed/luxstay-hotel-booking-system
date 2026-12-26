@@ -1,8 +1,5 @@
 -- ============================================================
 -- Project  : Hotel Room Booking System
--- Course   : CL2005 - Database Systems Lab
--- Members  : Sumair Akram (24F-0768) | Rao Tabeed (24F-0503)
--- Campus   : FAST NUCES Chiniot-Faisalabad
 -- File     : 02_constraints.sql
 -- Desc     : Additional ALTER TABLE ADD CONSTRAINT statements
 --            Run AFTER 01_create_tables.sql and 03_sequences.sql

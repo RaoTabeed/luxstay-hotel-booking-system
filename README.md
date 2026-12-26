@@ -1,66 +1,72 @@
 # LuxStay — Hotel Room Booking System
 
-A full-stack Hotel Room Booking System built with **Python (Flask)**, **Oracle 11g XE**, **HTML/CSS/JavaScript**, and **PL/SQL** as a **CL2005 – Database Systems Lab** semester project at **FAST NUCES Chiniot-Faisalabad Campus**.
+A full-stack hotel room booking and reservation management web application built with **Python (Flask)**, **Oracle Database (11g XE)**, **PL/SQL**, and **HTML/CSS/JavaScript**.
+
+LuxStay lets guests browse and filter rooms across partner hotels, apply active promo codes, reserve stays with atomic booking + payment transactions, and manage reservations — while giving management real-time revenue, occupancy, payment, and staff analytics.
 
 ---
 
-## Features
+## Key Features
 
-- **Home Page (`/`)** — Live statistics (partner hotels, available rooms, registered guests, total bookings), partner hotel cards, and room categories.
-- **Room Catalogue (`/rooms`)** — Filter rooms by hotel, room type, and price range with safe validation and clear-filter support.
-- **Room Details (`/room/<id>`)** — View room specs, hotel contact info, amenities (M:N join), and active discount codes.
-- **Guest Auth (`/register`, `/login`, `/logout`)** — Register and sign in using email and CNIC with validation matching Oracle `CHECK` and `UNIQUE` constraints.
-- **Room Booking (`/book/<id>`)** — Live price & discount calculator, overlap detection, same-day check-in support (`TRUNC(SYSDATE)`), and atomic booking + payment insertion via `RETURNING booking_id INTO`.
-- **Guest Dashboard (`/dashboard`)** — View personal bookings, total non-cancelled spend, and cancel `CONFIRMED` or `PENDING` reservations.
-- **Management Reports (`/admin`)** — Room status overview, revenue by hotel, payment breakdown, popular room types (`HAVING COUNT > 3`), top guests by spend, and recent bookings.
-- **Staff Directory (`/staff`)** — View staff members along with receptionist and housekeeping specialization details.
-- **JSON API Endpoints** — `/api/rooms` and `/api/stats`.
+- **Landing Dashboard (`/`)** — Live stats (partner hotels, available rooms, registered guests, total bookings), partner hotel cards, and room categories.
+- **Room Catalogue (`/rooms`)** — Filter rooms by hotel, category, and price range with input validation and quick filter reset.
+- **Room Details (`/room/<id>`)** — Room specifications, hotel contact information, amenities (M:N join), and active discount codes.
+- **Guest Authentication (`/register`, `/login`, `/logout`)** — Case-insensitive email + CNIC login with server-side and database-level constraint validation.
+- **Reservation & Payment (`/book/<id>`)** — Live client-side price & discount calculator, overlap detection, same-day check-in support (`TRUNC(SYSDATE)`), and atomic booking + payment inserts using `RETURNING booking_id INTO`.
+- **Guest Dashboard (`/dashboard`)** — Manage personal bookings, track non-cancelled spend, and cancel eligible reservations.
+- **Analytics & Reports (`/admin`)** — Room status overview, revenue by hotel, payment method breakdown, popular room types, top guests by spend, and recent bookings.
+- **Staff Directory (`/staff`)** — View staff members with receptionist and housekeeping specialization details.
+- **REST JSON API** — `/api/rooms` and `/api/stats`.
 
 ---
 
 ## Tech Stack
 
-- **Backend:** Python 3, Flask, `python-oracledb` (thick mode for Oracle 11g XE)
-- **Database:** Oracle 11g XE (`RMT` schema) — tables, constraints, sequences, indexes, views, DCL, PL/SQL triggers
-- **Frontend:** Jinja2 HTML templates, custom dark/gold CSS, vanilla JavaScript
+| Layer | Technology |
+|---|---|
+| Backend | Python 3, Flask, `python-oracledb` |
+| Database | Oracle 11g XE, PL/SQL Triggers, Views, Sequences, Constraints |
+| Frontend | Jinja2 Templates, Custom CSS, Vanilla JavaScript |
+| Server | Gunicorn (production WSGI) |
 
 ---
 
 ## Project Structure
 
 ```text
-db project website/
-├── app.py                   # Flask application, routes, DB helpers, API endpoints
-├── requirements.txt         # Python dependencies
-├── .env.example             # Environment variable template (copy to .env)
-├── .gitignore               # Ignores secrets, .env, oracle_client/, caches
-├── templates/               # Jinja2 HTML templates
-│   ├── base.html
-│   ├── index.html
-│   ├── rooms.html
-│   ├── room_detail.html
-│   ├── book.html
-│   ├── dashboard.html
-│   ├── login.html
-│   ├── register.html
-│   ├── admin.html
-│   ├── staff.html
-│   └── error.html
+luxstay-hotel-booking-system/
+├── app.py                # Flask app, routes, DB helpers, API endpoints
+├── requirements.txt      # Python dependencies
+├── .env.example          # Environment variable template
+├── .gitignore            # Excludes secrets, .env, Instant Client, caches
+├── LICENSE               # MIT License
+├── README.md
+├── sql/                  # Database schema, constraints, views, PL/SQL scripts
+│   ├── 01_create_tables.sql
+│   ├── 02_constraints.sql
+│   ├── 03_sequences.sql
+│   ├── 04_indexes.sql
+│   ├── 05_insert_data.sql
+│   ├── 06_queries.sql
+│   ├── 07_views.sql
+│   ├── 08_dcl.sql
+│   ├── 09_plsql.sql
+│   └── 10_drop_all.sql
 ├── static/
 │   ├── css/main.css
 │   └── js/main.js
-└── extracted_project/       # SQL scripts & project requirements document
-    └── 24F-0768_24F-0503_HotelRoomBookingSystem/sql/
-        ├── 01_create_tables.sql
-        ├── 02_constraints.sql
-        ├── 03_sequences.sql
-        ├── 04_indexes.sql
-        ├── 05_insert_data.sql
-        ├── 06_queries.sql
-        ├── 07_views.sql
-        ├── 08_dcl.sql
-        ├── 09_plsql.sql
-        └── 10_drop_all.sql
+└── templates/
+    ├── base.html
+    ├── index.html
+    ├── rooms.html
+    ├── room_detail.html
+    ├── book.html
+    ├── dashboard.html
+    ├── login.html
+    ├── register.html
+    ├── admin.html
+    ├── staff.html
+    └── error.html
 ```
 
 ---
@@ -69,11 +75,12 @@ db project website/
 
 ### 1. Prerequisites
 - Python 3.10+
-- Oracle 11g XE running locally on `localhost:1521/XE`
-- Oracle Instant Client (e.g. `instantclient_21_15`) placed at `oracle_client/instantclient_21_15/` (excluded from Git because of size/OS specificity)
+- Oracle 11g XE running on `localhost:1521/XE`
+- Oracle Instant Client placed at `oracle_client/instantclient_21_15/` *(required for Oracle 11g thick mode; excluded from Git)*
 
-### 2. Set up the database
-Run the SQL scripts in order inside your Oracle schema (`RMT`):
+### 2. Initialize the database
+Run the scripts in `sql/` in order inside your target Oracle schema (e.g. `RMT`):
+
 1. `01_create_tables.sql`
 2. `03_sequences.sql`
 3. `02_constraints.sql`
@@ -82,30 +89,30 @@ Run the SQL scripts in order inside your Oracle schema (`RMT`):
 6. `07_views.sql`
 7. `09_plsql.sql`
 
-### 3. Install Python dependencies
+### 3. Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
 ### 4. Configure environment variables
-Copy `.env.example` to `.env` and fill in your local Oracle credentials:
+Copy `.env.example` to `.env` and fill in your credentials:
 
 ```bash
 cp .env.example .env
 ```
 
-```env
-FLASK_SECRET_KEY=your-random-secret-key
-FLASK_DEBUG=true
-PORT=5000
+| Variable | Description | Example |
+|---|---|---|
+| `FLASK_SECRET_KEY` | Secret key for Flask session signing | `your-random-secret` |
+| `FLASK_DEBUG` | Enable debug mode locally | `true` |
+| `PORT` | Server port | `5000` |
+| `DB_USER` | Oracle username | `system` |
+| `DB_PASSWORD` | Oracle password | `your_password` |
+| `DB_DSN` | Oracle DSN | `localhost:1521/XE` |
+| `DB_SCHEMA` | Target schema containing project tables | `RMT` |
+| `ORACLE_CLIENT_DIR` | Optional Instant Client path | `oracle_client/instantclient_21_15` |
 
-DB_USER=system
-DB_PASSWORD=your_oracle_password
-DB_DSN=localhost:1521/XE
-DB_SCHEMA=RMT
-```
-
-### 5. Run the app
+### 5. Run the application
 ```bash
 python app.py
 ```
@@ -114,9 +121,20 @@ Open **http://127.0.0.1:5000** in your browser.
 
 ---
 
-## Team
+## API Reference
 
-- **Sumair Akram** · `24F-0768`
-- **Rao Tabeed** · `24F-0503`
-- **Course:** CL2005 – Database Systems Lab (Spring 2026)
-- **Campus:** FAST NUCES Chiniot-Faisalabad
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/rooms` | Returns all currently available rooms as JSON |
+| `GET` | `/api/stats` | Returns live hotel, room, guest, booking, and revenue stats |
+
+---
+
+## Authors
+
+- **Sumair Akram**
+- **Rao Tabeed**
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).

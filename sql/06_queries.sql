@@ -1,10 +1,7 @@
 -- ============================================================
 -- Project  : Hotel Room Booking System
--- Course   : CL2005 - Database Systems Lab
--- Members  : Sumair Akram (24F-0768) | Rao Tabeed (24F-0503)
--- Campus   : FAST NUCES Chiniot-Faisalabad
 -- File     : 06_queries.sql
--- Desc     : Phase 4 - All required SELECT query categories
+-- Desc     : All required SELECT query categories
 -- ============================================================
 
 

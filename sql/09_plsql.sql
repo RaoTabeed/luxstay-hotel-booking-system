@@ -1,10 +1,7 @@
 -- ============================================================
 -- Project  : Hotel Room Booking System
--- Course   : CL2005 - Database Systems Lab
--- Members  : Sumair Akram (24F-0768) | Rao Tabeed (24F-0503)
--- Campus   : FAST NUCES Chiniot-Faisalabad
 -- File     : 09_plsql.sql
--- Desc     : Phase 6 - PL/SQL Trigger (Oracle 11g XE)
+-- Desc     : PL/SQL Trigger (Oracle 11g XE)
 -- ============================================================
 
 
@@ -13,8 +10,6 @@
 -- Purpose  : Automatically set room status to OCCUPIED when
 --            a booking status changes to CHECKED_IN.
 --            Prevents manual update errors by reception staff.
--- Author   : Sumair Akram, Rao Tabeed
--- Date     : Spring 2026
 -- ============================================================
 
 CREATE OR REPLACE TRIGGER trg_update_room_status_on_checkin
@@ -45,8 +40,6 @@ END trg_update_room_status_on_checkin;
 -- TRIGGER 2: trg_restore_room_on_checkout
 -- Purpose  : Automatically set room status back to AVAILABLE
 --            when a booking is marked COMPLETED (checkout).
--- Author   : Sumair Akram, Rao Tabeed
--- Date     : Spring 2026
 -- ============================================================
 
 CREATE OR REPLACE TRIGGER trg_restore_room_on_checkout
@@ -75,7 +68,6 @@ END trg_restore_room_on_checkout;
 
 -- ============================================================
 -- TEST: Trigger verification
--- Run these statements one by one and take screenshots
 -- ============================================================
 
 -- Step 1: Check current status of room used in booking 24

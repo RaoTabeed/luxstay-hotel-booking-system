@@ -1,10 +1,7 @@
 -- ============================================================
 -- Project  : Hotel Room Booking System
--- Course   : CL2005 - Database Systems Lab
--- Members  : Sumair Akram (24F-0768) | Rao Tabeed (24F-0503)
--- Campus   : FAST NUCES Chiniot-Faisalabad
 -- File     : 08_dcl.sql
--- Desc     : Phase 5 - DCL: Users, Roles, Grants, Revokes
+-- Desc     : DCL: Users, Roles, Grants, Revokes
 --            Run as SYSTEM or DBA user in Oracle 11g XE
 -- ============================================================
 
@@ -13,8 +10,8 @@
 -- STEP 1: CREATE ORACLE USERS
 -- ============================================================
 
-CREATE USER receptionist_user IDENTIFIED BY recep2026;
-CREATE USER manager_user      IDENTIFIED BY manager2026;
+CREATE USER receptionist_user IDENTIFIED BY CHANGE_ME_RECEPTIONIST;
+CREATE USER manager_user      IDENTIFIED BY CHANGE_ME_MANAGER;
 
 
 -- ============================================================

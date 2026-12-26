@@ -1,10 +1,7 @@
 -- ============================================================
 -- Project  : Hotel Room Booking System
--- Course   : CL2005 - Database Systems Lab
--- Members  : Sumair Akram (24F-0768) | Rao Tabeed (24F-0503)
--- Campus   : FAST NUCES Chiniot-Faisalabad
 -- File     : 07_views.sql
--- Desc     : Phase 5 - CREATE VIEW statements (Oracle 11g XE)
+-- Desc     : CREATE VIEW statements (Oracle 11g XE)
 -- ============================================================
 
 
